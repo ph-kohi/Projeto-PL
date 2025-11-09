@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Programação Linear - SafeMarket</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Programação Linear (Método Gráfico)</h1>
+
+    <form method="POST">
+      <h2>Dados dos Produtos</h2>
+      <label>Receita de x1: <input type="number" step="0.01" name="receita_x1" required></label>
+      <label>Custo de x1: <input type="number" step="0.01" name="custo_x1" required></label>
+      <label>Receita de x2: <input type="number" step="0.01" name="receita_x2" required></label>
+      <label>Custo de x2: <input type="number" step="0.01" name="custo_x2" required></label>
+
+      <h2>Restrições</h2>
+      <div class="restricao">
+        <p>Restrição 1:</p>
+        <input type="number" name="a11" placeholder="coef. x1" required> x1 +
+        <input type="number" name="a12" placeholder="coef. x2" required> x2 ≤
+        <input type="number" name="b1" placeholder="disponibilidade" required>
+      </div>
+
+      <div class="restricao">
+        <p>Restrição 2:</p>
+        <input type="number" name="a21" placeholder="coef. x1" required> x1 +
+        <input type="number" name="a22" placeholder="coef. x2" required> x2 ≤
+        <input type="number" name="b2" placeholder="disponibilidade" required>
+      </div>
+
+      <button type="submit">Resolver Modelo</button>
+    </form>
+
+    {% if resultado %}
+      <div class="resultado">
+        <h2>Resultados</h2>
+        <p><b>FOMax (Z):</b> {{ resultado.Z }}</p>
+        <p>x1 = {{ resultado.x1 }}</p>
+        <p>x2 = {{ resultado.x2 }}</p>
+      </div>
+
+      <div class="grafico">
+        <h2>Gráfico do Método</h2>
+        <img src="data:image/png;base64,{{ grafico }}" alt="Gráfico da PL">
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>
