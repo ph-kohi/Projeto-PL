@@ -1,9 +1,23 @@
 from pulp import LpMaximize, LpProblem, LpVariable, lpSum, value
 
+def entrada_float(mensagem):
+    """Solicita um número float e repete até que o usuário digite corretamente."""
+    while True:
+        valor = input(mensagem)
+        if valor.strip() == "":
+            print("⚠️  Campo vazio! Digite um número válido.")
+            continue
+        try:
+            return float(valor)
+        except ValueError:
+            print("❌ Valor inválido! Digite apenas números (use ponto para decimais).")
+
 def main():
     print("=== MODELO DE PROGRAMAÇÃO LINEAR - ESTOQUE ===\n")
-    n_prod = int(input("Quantos produtos deseja cadastrar? "))
-    n_mat = int(input("Quantas matérias-primas diferentes existem? "))
+    print("⚠️  Este modelo trabalha apenas com 2 produtos (x1 e x2) para compatibilidade com o método gráfico.\n")
+
+    n_prod = 2
+    n_mat = int(entrada_float("Quantas matérias-primas diferentes existem? "))
 
     produtos = [f"x{i+1}" for i in range(n_prod)]
     materias = [f"M{i+1}" for i in range(n_mat)]
@@ -11,26 +25,42 @@ def main():
     print("\n--- Dados de Produção ---")
     custo = {}
     receita = {}
+    limite_inferior = {}
+    limite_superior = {}
     consumo = {m: {} for m in materias}
     disponibilidade = {}
 
+    # === Entrada dos produtos ===
     for p in produtos:
-        receita[p] = float(input(f"Receita de venda do produto {p}: "))
-        custo[p] = float(input(f"Custo de produção do produto {p}: "))
-        print()
+        print(f"\nProduto {p}:")
+        receita[p] = entrada_float(f"  Receita de venda: ")
+        custo[p] = entrada_float(f"  Custo de produção: ")
 
+        # --- Validação de limites ---
+        while True:
+            limite_inferior[p] = entrada_float(f"  Limite inferior (mínimo): ")
+            limite_superior[p] = entrada_float(f"  Limite superior (máximo): ")
+
+            if limite_inferior[p] <= limite_superior[p]:
+                break
+            else:
+                print("❌ Erro: o limite inferior não pode ser maior que o limite superior. Tente novamente.\n")
+
+    # === Entrada das matérias-primas ===
     for m in materias:
-        print(f"--- Consumo de matéria {m} por produto ---")
+        print(f"\n--- Consumo de matéria {m} por produto ---")
         for p in produtos:
-            consumo[m][p] = float(input(f"Quantidade de {m} usada por {p}: "))
-        disponibilidade[m] = float(input(f"Disponibilidade total de {m}: "))
-        print()
+            consumo[m][p] = entrada_float(f"  Quantidade de {m} usada por {p}: ")
+        disponibilidade[m] = entrada_float(f"  Disponibilidade total de {m}: ")
 
-    # Cria o modelo
+    # === Modelo ===
     modelo = LpProblem("Problema_Estoque", LpMaximize)
 
-    # Variáveis de decisão
-    x = {p: LpVariable(p, lowBound=0) for p in produtos}
+    # Variáveis de decisão com limites
+    x = {
+        p: LpVariable(p, lowBound=limite_inferior[p], upBound=limite_superior[p])
+        for p in produtos
+    }
 
     # Função Objetivo
     modelo += lpSum((receita[p] - custo[p]) * x[p] for p in produtos), "Lucro_Total"
@@ -42,29 +72,32 @@ def main():
     # Resolve
     modelo.solve()
 
-    # --- Exibição formatada ---
+    # === Resultados ===
     print("\n=== RESULTADOS ===")
-    print(f"FOMax (Z) = {value(modelo.objective):.2f}")
+    print(f"FOMax (Z) = {value(modelo.objective):.2f}\n")
 
     for p in produtos:
-        print(f"{p} = {x[p].varValue:.2f}")
+        print(f"{p} = {x[p].varValue:.2f} (Limites: {limite_inferior[p]} ≤ {p} ≤ {limite_superior[p]})")
 
-    # --- Modelo simbólico final ---
+    # === Modelo simbólico final ===
     print("\n=== MODELO FINAL ===")
 
-    # Monta a função objetivo formatada
+    # Função objetivo
     termos_objetivo = [f"({receita[p] - custo[p]:.2f}){p}" for p in produtos]
     funcao_objetivo = " + ".join(termos_objetivo)
     print(f"FOMax (Z) = {funcao_objetivo}")
 
+    # Restrições
     print("\nRestrições:")
     for m in materias:
         termos_restricao = [f"{consumo[m][p]:.0f}{p}" for p in produtos]
         restricao_texto = " + ".join(termos_restricao)
         print(f"{restricao_texto} ≤ {disponibilidade[m]:.0f}")
 
-    # Adiciona restrições de não negatividade
-    print(" e ".join([f"{p} ≥ 0" for p in produtos]))
+    # Limites das variáveis
+    print("\nLimites das variáveis:")
+    for p in produtos:
+        print(f"{limite_inferior[p]} ≤ {p} ≤ {limite_superior[p]}")
 
 if __name__ == "__main__":
     main()
