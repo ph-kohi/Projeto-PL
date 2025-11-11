@@ -16,6 +16,14 @@
       <label>Receita de x2: <input type="number" step="0.01" name="receita_x2" required></label>
       <label>Custo de x2: <input type="number" step="0.01" name="custo_x2" required></label>
 
+      <h2>Limites das Variáveis</h2>
+      <div class="limites">
+        <label>Limite inferior de x1: <input type="number" step="0.01" name="x1_min" value="0"></label>
+        <label>Limite superior de x1: <input type="number" step="0.01" name="x1_max" value="9999"></label>
+        <label>Limite inferior de x2: <input type="number" step="0.01" name="x2_min" value="0"></label>
+        <label>Limite superior de x2: <input type="number" step="0.01" name="x2_max" value="9999"></label>
+      </div>
+
       <h2>Restrições</h2>
       <div class="restricao">
         <p>Restrição 1:</p>
@@ -40,6 +48,10 @@
         <p><b>FOMax (Z):</b> {{ resultado.Z }}</p>
         <p>x1 = {{ resultado.x1 }}</p>
         <p>x2 = {{ resultado.x2 }}</p>
+
+        <h3>Limites aplicados</h3>
+        <p>x1 ∈ [{{ resultado.x1_min }}, {{ resultado.x1_max }}]</p>
+        <p>x2 ∈ [{{ resultado.x2_min }}, {{ resultado.x2_max }}]</p>
       </div>
 
       <div class="grafico">

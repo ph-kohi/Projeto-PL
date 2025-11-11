@@ -28,7 +28,7 @@ form {
 }
 
 input {
-  width: 80px;
+  width: 100px;
   padding: 4px;
   border-radius: 6px;
   border: 1px solid #ccc;
@@ -51,4 +51,32 @@ button:hover {
 .resultado, .grafico {
   margin-top: 25px;
   text-align: center;
+}
+
+/* 🔹 NOVAS SEÇÕES ABAIXO */
+
+/* Grupo de limites das variáveis */
+.limites {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 10px;
+  background-color: #f8f9fc;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.limites label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+}
+
+/* Um pequeno realce para cada seção do formulário */
+h2 {
+  color: #004aad;
+  margin-top: 20px;
+  border-bottom: 2px solid #004aad22;
+  padding-bottom: 4px;
 }
